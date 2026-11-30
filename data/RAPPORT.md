@@ -1,6 +1,13 @@
-# Trajectcontroles: update 2026-11-23
+# Trajectcontroles: update 2026-11-30
 
-Trajecten: 371 → **371** · nieuw 0 · verdwenen 0 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202611231256
+Trajecten: 371 → **373** · nieuw 2 · verdwenen 0 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202611301349
+
+## Nieuw
+
+| Traject | Naam | Limiet | Lengte |
+|---|---|---|---|
+| [22243681](https://www.openstreetmap.org/relation/22243681) | Traject 22243681 | 50 | 0.6 km |
+| [22243693](https://www.openstreetmap.org/relation/22243693) | Traject 22243693 | 50 | 0.6 km |
 
 ## Eigen trajecten (data/eigen_trajecten.tsv)
 
@@ -64,6 +71,4 @@ Niet opgenomen:
 - TC0077 N0060001 6.6->7.5: lijn 1478 m past niet bij referentiepunten 900 m
 - TC0124 R0130001 0.5->9.4: lijn 2300 m past niet bij referentiepunten 8900 m
 - TC2021_339 N0080002 68->66: lijn 6780 m past niet bij referentiepunten 2000 m
-
-Geen wijzigingen.
 
