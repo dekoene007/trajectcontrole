@@ -1,20 +1,6 @@
 # Trajectcontroles: update 2026-12-05
 
-Trajecten: 373 → **373** · nieuw 2 · verdwenen 2 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202612051012
-
-## Nieuw
-
-| Traject | Naam | Limiet | Lengte |
-|---|---|---|---|
-| 978208220 (eigen) | Aarschot, Liersesteenweg (melding #13) | 70 | 1.9 km |
-| 978208758 (eigen) | Aarschot, Gijzelaarsstraat (melding #13) | 90 | 1.0 km |
-
-## Verdwenen
-
-| Traject | Naam | Limiet |
-|---|---|---|
-| 844780106 (AWV) | Trajectcontrole N10 AWV TC0155 | 70 |
-| 893665270 (AWV) | Trajectcontrole R25 AWV TC2020_029 | 90 |
+Trajecten: 373 → **373** · nieuw 0 · verdwenen 0 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202612051548
 
 ## Eigen trajecten (data/eigen_trajecten.tsv)
 
@@ -22,6 +8,10 @@ Trajecten: 373 → **373** · nieuw 2 · verdwenen 2 · limiet gewijzigd 0 · le
 - 977273904: Bierbeek, Koning Albertlaan (melding #11) (30 km/u, 0.75 km)
 - 978208220: Aarschot, Liersesteenweg (melding #13) (70 km/u, 1.87 km)
 - 978208758: Aarschot, Gijzelaarsstraat (melding #13) (90 km/u, 1.04 km)
+
+## Vermoedelijke tegenrichting
+
+**137** eenrichtingstrajecten worden ook in de andere richting gevolgd (als *vermoed*). Niet gespiegeld: 137 met een eigen traject in de tegenrichting, 54 op snelwegen/ringen, 28 op eenrichtingswegen volgens OpenStreetMap (vandaag opgehaald), 0 eigen trajecten, 0 gemeld als 'niet in deze richting' (data/niet_omgekeerd.tsv).
 
 ## AWV open data
 
@@ -82,5 +72,5 @@ Niet opgenomen:
 - TC0124 R0130001 0.5->9.4: lijn 2300 m past niet bij referentiepunten 8900 m
 - TC2021_339 N0080002 68->66: lijn 6780 m past niet bij referentiepunten 2000 m
 
-Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 13 trajecten.
+Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 147 trajecten.
 
