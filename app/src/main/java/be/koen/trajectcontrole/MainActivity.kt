@@ -292,7 +292,7 @@ class MainActivity : Activity() {
         updateMap(s)
     }
 
-    /** Legenda van de kaart: lijn = traject, groen = begin, wit = einde, grijs = beide richtingen. */
+    /** Legenda van de kaart: lijn = traject, gestreept = tegenrichting vermoed, groen = begin, wit = einde, grijs = beide richtingen. */
     private fun legend(): CharSequence {
         val sb = android.text.SpannableStringBuilder("\n")
         fun item(sym: String, color: Int, label: String) {
@@ -300,7 +300,7 @@ class MainActivity : Activity() {
             sb.setSpan(android.text.style.ForegroundColorSpan(color), a, sb.length, 0)
             sb.append(" $label   ")
         }
-        item("━", Theme.TRACK, "traject"); item("●", Theme.OK, "begin"); item("●", Theme.TEXT, "einde"); item("●", Theme.TRACK, "beide richtingen")
+        item("━", Theme.TRACK, "traject"); item("╍", Theme.TRACK, "andere richting vermoed"); item("●", Theme.OK, "begin"); item("●", Theme.TEXT, "einde"); item("●", Theme.TRACK, "beide richtingen")
         return sb
     }
 

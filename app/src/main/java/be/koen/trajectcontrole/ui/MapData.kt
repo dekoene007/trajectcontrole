@@ -17,10 +17,19 @@ object MapData {
     val EMPTY = fc(emptyList())
 
     /** Alle trajecten behalve het actieve (omgekeerde kopieën van tweerichtingstrajecten overslaan). */
-    fun others(segs: Collection<Segment>, activeId: Long?): String =
-        fc(segs.filter { it.id > 0 && it.id != activeId && it.id != -(activeId ?: 0) }.map { line(it.poly.points) })
+    fun others(segs: Collection<Segment>, activeId: Long?): String = othersWhere(segs, activeId, guessedReverse = false)
 
-    private fun isBidir(segs: Map<Long, Segment>, s: Segment) = segs.containsKey(-s.id)
+    /** Trajecten waarvan de tegenrichting enkel vermoed is (gestreept getekend). */
+    fun othersGuessed(segs: Collection<Segment>, activeId: Long?): String = othersWhere(segs, activeId, guessedReverse = true)
+
+    private fun othersWhere(segs: Collection<Segment>, activeId: Long?, guessedReverse: Boolean): String {
+        val byId = segs.associateBy { it.id }
+        return fc(segs.filter { it.id > 0 && it.id != activeId && it.id != -(activeId ?: 0) &&
+            (byId[-it.id]?.guessed == true) == guessedReverse }.map { line(it.poly.points) })
+    }
+
+    /** Bevestigd in beide richtingen (vermoede tegenrichting telt niet: die krijgt begin/einde van de bekende richting). */
+    private fun isBidir(segs: Map<Long, Segment>, s: Segment) = segs[-s.id]?.let { !it.guessed } ?: false
 
     /** Begin (groen) en einde (wit) van eenrichtingstrajecten; tweerichtingstrajecten krijgen aan beide uiteinden een grijs punt. */
     fun endpoints(segs: Collection<Segment>, activeId: Long?): Triple<String, String, String> {

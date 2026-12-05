@@ -152,17 +152,38 @@ class MarksActivity : DarkListActivity() {
 
 /** Rittenlog: elke afgewerkte passage met het eindgemiddelde. Eigen controle, geen bewijs (GPS). */
 class PassagesActivity : DarkListActivity() {
+    /** Vermoede tegenrichting bestaat niet: lokaal uitschakelen en doorgeven. */
+    private fun notThisWay(p: PassageLog.Passage) {
+        android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle(p.name)
+            .setMessage("Deze richting was enkel vermoed. Was er hier geen trajectcontrole? Dan volgt de app deze richting niet meer " +
+                "en open je een melding om dat ook in de gedeelde data door te voeren.")
+            .setPositiveButton("Niet in deze richting") { _, _ ->
+                NotReverse.add(this, -p.segmentId, p.name)
+                TrackingService.current?.reloadSegments()
+                NotReverse.submit(this, -p.segmentId, p.name)
+                build()
+            }
+            .setNegativeButton("Annuleren", null).show()
+    }
+
     override fun build() {
         list.removeAllViews()
-        heading("Passages", "Eindgemiddelde per traject volgens GPS. Je teller wijst doorgaans iets hoger aan dan GPS; de flitspaal meet zoals GPS de werkelijke snelheid.")
+        heading("Passages", "Eindgemiddelde per traject volgens GPS. Je teller wijst doorgaans iets hoger aan dan GPS; de flitspaal meet zoals GPS de werkelijke snelheid. " +
+            "Een vermoede richting zonder trajectcontrole? Tik erop: \"Niet in deze richting\".")
+        val off = NotReverse.ids(this)
         val all = PassageLog.all(this)
         if (all.isEmpty()) row("Nog geen passages", "Afgewerkte trajecten verschijnen hier.")
         val f = SimpleDateFormat("EEE d/MM HH:mm", Locale("nl", "BE"))
         all.take(300).forEach { p ->
             val thr = be.koen.trajectcontrole.core.fineThreshold(p.limit)
             val col = when { p.avgKmh <= p.limit -> Theme.OK; p.avgKmh <= thr -> Theme.ORANGE; else -> Theme.RED }
-            row(p.name, "${f.format(Date(p.wallMs))} · limiet ${p.limit}" + if (p.estimated) " · begin geschat" else "",
-                "%.0f km/u".format(p.avgKmh), col)
+            val guessed = p.segmentId < 0 && p.name.endsWith("vermoed)")
+            val gone = guessed && -p.segmentId in off
+            row(p.name, "${f.format(Date(p.wallMs))} · limiet ${p.limit}" + (if (p.estimated) " · begin geschat" else "") +
+                    (if (gone) " · niet in deze richting" else ""),
+                "%.0f km/u".format(p.avgKmh), col,
+                if (guessed && !gone) ({ notThisWay(p) }) else null)
         }
     }
 }

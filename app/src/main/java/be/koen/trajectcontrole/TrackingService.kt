@@ -69,7 +69,8 @@ class TrackingService : Service(), LocationListener {
             val extra = listOf(File(ctx.getExternalFilesDir(null), "correcties.tsv"), MarkStore.ownSegmentsFile(ctx))
                 .filter { it.exists() }.map { it.reader() }
             val geom = listOf(MarkStore.ownCorrectionsFile(ctx)).filter { it.exists() }.map { it.reader() }
-            return SegmentStore.parse(base, extra, geom)
+            val off = NotReverse.ids(ctx)   // vermoede tegenrichtingen die "niet in deze richting" bleken
+            return SegmentStore.parse(base, extra, geom).filter { !(it.guessed && -it.id in off) }
         }
     }
 

@@ -21,7 +21,8 @@ class Segment(
     val name: String,
     val maxSpeed: Int,         // km/u
     val poly: Polyline,
-    val nextIds: List<Long> = emptyList()
+    val nextIds: List<Long> = emptyList(),
+    val guessed: Boolean = false   // vermoedelijke tegenrichting (niet in de bron, enkel gespiegeld)
 )
 
 /** Eén GPS-meting. speed in m/s, accuracy in m, course in graden (null = onbekend). t in seconden. */
@@ -51,7 +52,8 @@ data class Status(
     val limitOverridden: Boolean = false,  // limiet manueel aangepast (wisselende limiet)
     val nextName: String? = null,    // aansluitend traject (gekoppeld)
     val nextLengthM: Double = 0.0,
-    val progressM: Double = 0.0
+    val progressM: Double = 0.0,
+    val guessed: Boolean = false     // vermoedelijke tegenrichting
 )
 
 sealed class EngineEvent {
@@ -160,7 +162,7 @@ class Engine(segments: List<Segment>, private val onEvent: (EngineEvent) -> Unit
         val next = s.nextIds.firstNotNullOfOrNull { segs[it] }
         return Status(s.id, s.name, lim, thr, avg, maxRest, rest, len, a.estimated, level,
             maxRestThrKmh = maxRestThr, limitOverridden = s.id in limitOverride,
-            nextName = next?.name, nextLengthM = next?.poly?.length ?: 0.0, progressM = a.progress)
+            nextName = next?.name, nextLengthM = next?.poly?.length ?: 0.0, progressM = a.progress, guessed = s.guessed)
     }
 
     // ---------------- intern ----------------

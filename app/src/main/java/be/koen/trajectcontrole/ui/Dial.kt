@@ -195,7 +195,7 @@ object DialRenderer {
         val rad = u * 0.34f
         draw(c, r.centerX(), r.top + u * 0.06f + rad * 1.06f, rad, st)
         val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Theme.TEXT; textSize = u * 0.075f; textAlign = Paint.Align.CENTER }
-        c.drawText("Limiet ${st.limit} · boete ${Math.ceil(st.threshold).toInt()} · nog ${km(st.remainingM)}",
+        c.drawText((if (st.guessed) "Vermoed · " else "") + "Limiet ${st.limit} · boete ${Math.ceil(st.threshold).toInt()} · nog ${km(st.remainingM)}",
             r.centerX(), r.bottom - u * 0.06f, t)
     }
 

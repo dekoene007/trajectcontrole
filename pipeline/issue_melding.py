@@ -7,6 +7,7 @@ Het issue bevat een blok
     correctie;id=815154;kant=begin;naam=...;punten=lat,lon;...
     ```
 - nieuw      -> data/eigen_trajecten.tsv (zelfde id = vervangen); beide=1 (of richting=beide) = in beide richtingen
+- nietomgekeerd -> data/niet_omgekeerd.tsv: de vermoedelijke omgekeerde richting van dat traject bestaat niet
 - correctie  -> data/correcties.tsv (nieuwe lijn voor dat traject-id; negatief id = één richting)
 
 Gebruik: ISSUE_BODY=... ISSUE_NR=12 python3 issue_melding.py <data-map>
@@ -85,6 +86,12 @@ def main():
                        ['# Correcties van de lijn van bestaande trajecten (uit meldingen in de app).',
                         '# Kolommen (tab): id  lat,lon;lat,lon;...  opmerking. Negatief id = enkel de omgekeerde richting.'])
                 ok.append(f'correctie {kant} van **{naam or sid}** ({sid}), {len(pts)} punten')
+            elif kind == 'nietomgekeerd':
+                sid = abs(sid)
+                upsert(os.path.join(data, 'niet_omgekeerd.tsv'), str(sid), f'{sid}\t{naam}\tmelding #{nr}',
+                       ['# Trajecten waarvan de omgekeerde richting NIET gecontroleerd wordt (geen vermoedelijke tegenrichting).',
+                        '# Kolommen (tab): id  naam  bron'])
+                ok.append(f'geen trajectcontrole in de omgekeerde richting van **{naam or sid}** ({sid})')
             else:
                 raise ValueError(f'onbekend soort "{kind}"')
         except (ValueError, KeyError) as e:

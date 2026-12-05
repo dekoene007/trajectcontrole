@@ -1,7 +1,7 @@
 # Trajectcontrole – gemiddelde snelheid (Android + Android Auto)
 
 App voor eigen gebruik die de gemiddelde snelheid binnen Belgische trajectcontroles volgt, naast Waze.
-**Versie 0.9.3, 21 november 2026.** Wat er per versie veranderde: [CHANGELOG.md](CHANGELOG.md).
+**Versie 0.10.0, 5 december 2026.** Wat er per versie veranderde: [CHANGELOG.md](CHANGELOG.md).
 
 **Buildversies:** Android Gradle Plugin 8.13.2 · Gradle 8.13 (wrapper) · Kotlin 2.2.21 · JDK 17 · Car App Library 1.7.0 ·
 targetSdk 36 · MapLibre 11.8.0.
@@ -26,6 +26,11 @@ targetSdk 36 · MapLibre 11.8.0.
 - **Tijdelijke limiet**: geldt er een andere limiet (werken, variabele borden), stel ze in via de knop *Limiet*.
   Ze vervalt aan het einde van het traject.
 - **Passages**: logboek van elke afgewerkte passage met eindgemiddelde. Eigen controle, geen bewijs (GPS ≠ teller).
+- **Vermoedelijke tegenrichting**: staat een trajectcontrole in de bron maar in één richting, dan volgt de app ook de
+  andere richting, als *vermoed* (gestreept op de kaart, "(omgekeerd, vermoed)" op het paneel, "mogelijk trajectcontrole"
+  in de spraak). Het gemiddelde is daar een benadering: de lijn is gespiegeld en camera's staan per richting niet altijd
+  op dezelfde plaats. Bleek er geen controle: tik in *Passages* op die passage → **Niet in deze richting**.
+  Wel camera's gezien: markeer begin en einde, dan wordt het een bevestigd traject.
 - **Ritlogboek** per rit (CSV) met elke GPS-positie en de gebeurtenissen (start, stop, Bluetooth, Android Auto).
 
 Boetedrempel (technische correctie BE: −6 km/u onder 100, −6 % vanaf 100):
@@ -91,7 +96,8 @@ De workflow *Meldingen verwerken* (enkel issues van de eigenaar) zet dat om naar
 `data/correcties.tsv`, antwoordt met een samenvatting, sluit het issue en start de update. De app haalt de nieuwe data
 op bij de volgende controle. Lukt het niet, dan blijft het issue open met de reden; **bewerk het issue** om opnieuw te
 verwerken. Hetzelfde id opnieuw indienen vervangt de vorige versie. `beide=1` (of `richting=beide`) = beide richtingen;
-een negatief id bij een correctie = enkel de omgekeerde richting. Correcties op een traject dat later door AWV-data
+een negatief id bij een correctie = enkel de omgekeerde richting. `nietomgekeerd;id=…;naam=…` (vanuit *Passages*)
+zet het traject in `data/niet_omgekeerd.tsv`: de tegenrichting wordt dan niet meer vermoed. Correcties op een traject dat later door AWV-data
 vervangen wordt, vervallen; het rapport meldt dat.
 
 ## Bronnen
@@ -116,7 +122,8 @@ Kaarttegels: OpenFreeMap (© OpenMapTiles, © OpenStreetMap-bijdragers).
 elke maandag 03:17 UTC, na een melding, of manueel (GitHub Actions)
   └─ pipeline/run_pipeline.py
        1. Overpass (meerdere servers) + AWV: alle Belgische trajectcontroles en de wegen errond
-       2. verwerken, op de weg leggen, richting en koppelingen bepalen, eigen trajecten en correcties toepassen
+       2. verwerken, op de weg leggen, richting en koppelingen bepalen, eigen trajecten en correcties toepassen;
+          eigen trajecten vervangen overlappende trajecten; vermoedelijke tegenrichting bepalen (zie hieronder)
        3. CONTROLES: ≥ 100 trajecten · niet > 10 % minder dan vorige versie · E40 ≥ 15 · geen traject < 100 m
        4. data/segments.tsv + data/meta.json (versie, sha256) + data/RAPPORT.md
   └─ enkel bij een fout: issue "update NIET gepubliceerd" met het rapport (= e-mail van GitHub)
@@ -138,6 +145,20 @@ app (bij openen of starten, hoogstens 1x per dag, enkel op wifi)
 - GitHub zet geplande workflows stil na 60 dagen zonder activiteit; de wekelijkse run bewaart daarom altijd
   `meta.json` met de datum van de laatste controle.
 
+### Rijrichting
+
+Kolom 4 van `segments.tsv`: `0` = één richting, `1` = beide richtingen (bron of eigen melding), `2` = tegenrichting
+**vermoed**. De pipeline zet `2` voor een eenrichtingstraject als er geen traject in de tegenrichting op dezelfde weg
+ligt, behalve:
+
+- snelwegen en ringen (E-, A-wegen, R0, R1): daar staan beide richtingen apart in de data en liggen de rijbanen uit elkaar;
+- wegen die volgens OpenStreetMap eenrichting zijn (gescheiden rijbanen, eenrichtingsstraten; 2 van 3 meetpunten);
+  is Overpass niet bereikbaar, dan blijft de beslissing van de vorige versie;
+- eigen trajecten (daar kies je de richting zelf);
+- trajecten in `data/niet_omgekeerd.tsv`.
+
+Oudere app-versies lezen `2` als één richting.
+
 ## Testen
 
 - **Rekenmotor:** `app/src/test/.../EngineTest` (draait ook bij elke build in Actions). Gesimuleerde ritten, o.a. de E40
@@ -149,6 +170,7 @@ app (bij openen of starten, hoogstens 1x per dag, enkel op wifi)
 ## Bekende beperkingen
 
 1. **GPS ≠ teller ≠ meting van de politie.** De app rekent met GPS-afstand langs de trajectlijn en tijd; houd marge.
+1. **Vermoede richtingen** kunnen onterecht zijn (geen camera's) of een ander begin/einde hebben dan de gespiegelde lijn.
 2. **De positiebol loopt ±1 s achter** door de vloeiende beweging; de berekening niet.
 3. **Tweede scherm** verschijnt enkel als de auto het instrumentenpaneel aan navigatie-apps aanbiedt.
 4. **Automatisch starten via Bluetooth** hangt af van de batterijbesparing van het toestel.

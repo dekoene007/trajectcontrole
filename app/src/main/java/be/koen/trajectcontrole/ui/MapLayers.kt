@@ -30,10 +30,13 @@ class MapLayers(private val style: Style) {
 
     init {
         fun src(id: String) = style.addSource(GeoJsonSource(id, MapData.EMPTY))
-        listOf("others", "starts", "ends", "both", "done", "rest", "aStart", "aEnd", "marks", "pos").forEach { src(it) }
+        listOf("others", "othersG", "starts", "ends", "both", "done", "rest", "aStart", "aEnd", "marks", "pos").forEach { src(it) }
         style.addLayer(LineLayer("others", "others").withProperties(
             PropertyFactory.lineColor(Theme.hex(Theme.TRACK)), PropertyFactory.lineWidth(4f),
             PropertyFactory.lineCap(Property.LINE_CAP_ROUND), PropertyFactory.lineOpacity(0.9f)))
+        style.addLayer(LineLayer("othersG", "othersG").withProperties(
+            PropertyFactory.lineColor(Theme.hex(Theme.TRACK)), PropertyFactory.lineWidth(4f),
+            PropertyFactory.lineDasharray(arrayOf(2f, 1.5f)), PropertyFactory.lineOpacity(0.9f)))
         fun dots(id: String, fill: Int) = style.addLayer(CircleLayer(id, id).withProperties(
             PropertyFactory.circleRadius(5f), PropertyFactory.circleColor(Theme.hex(fill)),
             PropertyFactory.circleStrokeColor(Theme.hex(Theme.BG)), PropertyFactory.circleStrokeWidth(2f)).apply { minZoom = 10f })
@@ -71,6 +74,7 @@ class MapLayers(private val style: Style) {
         }
         if (st?.segmentId != drawnActive) {
             set("others", MapData.others(segs.values, st?.segmentId))
+            set("othersG", MapData.othersGuessed(segs.values, st?.segmentId))
             val (sv, ev, bv) = MapData.endpoints(segs.values, st?.segmentId)
             set("starts", sv); set("ends", ev); set("both", bv)
             set("aStart", MapData.activeStart(seg)); set("aEnd", MapData.activeEnd(seg))

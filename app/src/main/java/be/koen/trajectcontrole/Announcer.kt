@@ -79,12 +79,16 @@ class Announcer(context: Context, private val settings: Settings) : TextToSpeech
         when (e) {
             is EngineEvent.Approach -> if (settings.speakApproach) {
                 val d = ((e.distanceM / 100.0).roundToInt() * 100).coerceAtLeast(100)
-                say("Over $d meter trajectcontrole, ${e.segment.maxSpeed}.")
+                say("Over $d meter ${if (e.segment.guessed) "mogelijk " else ""}trajectcontrole, ${e.segment.maxSpeed}.")
             }
             is EngineEvent.Start -> {
                 if (settings.speakStart) {
                     val extra = if (e.estimated) ", begin geschat" else ""
-                    val what = if (e.chained) "Aansluitend traject" else "Trajectcontrole"
+                    val what = when {
+                        e.segment.guessed -> "Mogelijk trajectcontrole"
+                        e.chained -> "Aansluitend traject"
+                        else -> "Trajectcontrole"
+                    }
                     say("$what, ${km(e.segment.poly.length)} kilometer, ${e.segment.maxSpeed}$extra.")
                 }
             }

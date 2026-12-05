@@ -14,7 +14,7 @@ Stappen:
 Exitcodes: 0 = ok (gewijzigd of niet), 2 = controle mislukt (niets gepubliceerd), 1 = technische fout.
 Schrijft voor GitHub Actions 'changed=true/false' en 'failed=true/false' naar $GITHUB_OUTPUT.
 """
-import argparse, datetime, hashlib, json, math, os, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import argparse, datetime, re, hashlib, json, math, os, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
@@ -298,6 +298,92 @@ def eigen_vervangt(tsv_path, eigen_ids, tol=40.0, frac=0.6):
     return out
 
 
+MOTORWAY_RE = re.compile(r'(\bE\d{1,3}\b|\bA\d{1,2}\b|\bR0\b|\bR1\b|[ (]A0\d{6})')
+
+
+def _bbox(pts, m=0.002):
+    la = [p[0] for p in pts]; lo = [p[1] for p in pts]
+    return min(la)-m, min(lo)-m, max(la)+m, max(lo)+m
+
+
+def _overlap(a, b, tol=40.0):
+    """Deel van de punten van b binnen tol m van lijn a, en of b dezelfde richting als a volgt."""
+    near = [_proj(q, a) for q in b]
+    f = sum(1 for d, _ in near if d < tol) / len(b)
+    return f, near[0][1] < near[-1][1]
+
+
+def spiegel(tsv_path, data, prev_tsv, work):
+    """Vermoedelijke tegenrichting: eenrichtingstrajecten zonder apart traject in de andere richting krijgen
+    tweerichting=2 (de app volgt ze ook omgekeerd, als 'vermoed'). Niet voor snelwegen/ringen, eigen trajecten,
+    wegen die in OpenStreetMap eenrichting zijn (gescheiden rijbanen, eenrichtingsstraten) en trajecten in
+    data/niet_omgekeerd.tsv. -> samenvatting voor het rapport."""
+    excl_path = os.path.join(data, 'niet_omgekeerd.tsv')
+    excl = {int(l.split('\t')[0]) for l in open(excl_path, encoding='utf-8')
+            if l.strip() and not l.startswith('#')} if os.path.exists(excl_path) else set()
+    lines = open(tsv_path, encoding='utf-8').readlines()
+    head = lines[0]; rows = [l.rstrip('\n').split('\t') for l in lines[1:] if l.strip()]
+    geo = {c[0]: [tuple(map(float, p.split(','))) for p in c[5].split(';') if p] for c in rows}
+    box = {k: _bbox(v) for k, v in geo.items()}
+    st = dict(snelweg=0, tegenrichting=0, eigen=0, uitgesloten=0, eenrichting_osm=0, gespiegeld=0, osm='?')
+    cand = []
+    for c in rows:
+        if c[3] != '0': continue
+        i = int(c[0])
+        if i >= 900_000_000: st['eigen'] += 1; continue
+        if MOTORWAY_RE.search(c[1]): st['snelweg'] += 1; continue
+        if abs(i) in excl: st['uitgesloten'] += 1; continue
+        a = geo[c[0]]; ba = box[c[0]]; found = False
+        for d in rows:
+            if d is c: continue
+            bb = box[d[0]]
+            if bb[0] > ba[2] or bb[2] < ba[0] or bb[1] > ba[3] or bb[3] < ba[1]: continue
+            f, same = _overlap(a, geo[d[0]])
+            if f >= 0.5 and (d[3] != '0' or not same): found = True; break
+        if found: st['tegenrichting'] += 1; continue
+        cand.append(c)
+    # wegen die in OpenStreetMap eenrichting zijn (3 meetpunten per traject, 2 van 3 moeten eenrichting zijn)
+    samples = {}
+    for c in cand:
+        p = geo[c[0]]; n = len(p)
+        samples[c[0]] = [p[max(1, min(n - 2, int(n * f)))] for f in (0.25, 0.5, 0.75)]
+    oneway_ids = None
+    if cand:
+        q = '[out:json][timeout:180];(' + ''.join(
+            f'way(around:15,{la:.6f},{lo:.6f})[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|living_street|service)$"];'
+            for s in samples.values() for la, lo in s) + ');out tags geom;'
+        try:
+            path = os.path.join(work, 'eenrichting.json')
+            overpass(q, path)
+            ways = []
+            for e in json.load(open(path))['elements']:
+                t = e.get('tags', {}); g = [(n['lat'], n['lon']) for n in e.get('geometry', [])]
+                ow = t.get('oneway') in ('yes', '1', 'true', '-1') or (
+                    t.get('highway') in ('motorway', 'motorway_link', 'trunk_link') and t.get('oneway') != 'no') \
+                    or t.get('junction') == 'roundabout'
+                if len(g) >= 2: ways.append((ow, g))
+            oneway_ids = set()
+            for k, pts in samples.items():
+                hits = 0
+                for p in pts:
+                    best = min(((_proj(p, g)[0], ow) for ow, g in ways), default=(1e9, False))
+                    if best[0] < 15 and best[1]: hits += 1
+                if hits >= 2: oneway_ids.add(k)
+            st['osm'] = 'vandaag opgehaald'
+        except Exception as e:
+            log('Eenrichtingscontrole via Overpass mislukt, beslissing van de vorige versie behouden:', e)
+            st['osm'] = 'niet bereikbaar, vorige beslissing behouden'
+            prev2 = {l.split('\t')[0] for l in open(prev_tsv, encoding='utf-8')
+                     if not l.startswith('#') and l.count('\t') >= 5 and l.split('\t')[3] == '2'} if os.path.exists(prev_tsv) else set()
+            oneway_ids = {c[0] for c in cand if c[0] not in prev2}
+    for c in cand:
+        if c[0] in oneway_ids: st['eenrichting_osm'] += 1; continue
+        c[3] = '2'; st['gespiegeld'] += 1
+    open(tsv_path, 'w', encoding='utf-8').write(head + ''.join('\t'.join(c) + '\n' for c in rows))
+    log(f"Vermoedelijke tegenrichting: {st}")
+    return st
+
+
 def eigen_in_osm(new, eigen_ids):
     """Eigen trajecten waarvan begin EN einde binnen 60 m van een OSM-traject liggen -> mogelijk dubbel."""
     def pts(line): return [tuple(map(float, p.split(','))) for p in line.split('\t')[5].strip().split(';')]
@@ -315,7 +401,7 @@ def eigen_in_osm(new, eigen_ids):
     return out
 
 
-def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen=(), awv=None, vervangen=()):
+def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen=(), awv=None, vervangen=(), spiegel_st=None):
     added = sorted(set(new) - set(prev)); removed = sorted(set(prev) - set(new))
     lim = [i for i in sorted(set(new) & set(prev)) if new[i][1] != prev[i][1]]
     geo = [i for i in sorted(set(new) & set(prev)) if new[i][1] == prev[i][1]
@@ -351,6 +437,13 @@ def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen
         r += ['**Vervangen door een eigen traject** (eigen waarneming gaat voor):', '']
         r += [f'- {osm(x)} {naam} → eigen {e}' + (' (enkel deze richting; de andere blijft)' if wat == 'richting' else '')
               for e, x, naam, wat in vervangen] + ['']
+    if spiegel_st:
+        g = spiegel_st
+        r += ['## Vermoedelijke tegenrichting', '',
+              f"**{g['gespiegeld']}** eenrichtingstrajecten worden ook in de andere richting gevolgd (als *vermoed*). "
+              f"Niet gespiegeld: {g['tegenrichting']} met een eigen traject in de tegenrichting, {g['snelweg']} op snelwegen/ringen, "
+              f"{g['eenrichting_osm']} op eenrichtingswegen volgens OpenStreetMap ({g['osm']}), {g['eigen']} eigen trajecten, "
+              f"{g['uitgesloten']} gemeld als 'niet in deze richting' (data/niet_omgekeerd.tsv).", '']
     if awv:
         r += ['## AWV open data', '', f"Bron: {awv.get('bron')}. "
               f"Geplaatst volgens AWV: {awv.get('geplaatst', '?')} · al aanwezig: {awv.get('zelfde', '?')} · "
@@ -470,6 +563,7 @@ def main():
     # 4d: aaneensluitende trajecten koppelen over alle bronnen heen
     corr_done, corr_missing = apply_corrections(new_tsv, os.path.join(data, 'correcties.tsv'))
     eigen_weg = eigen_vervangt(new_tsv, eigen)
+    spiegel_st = spiegel(new_tsv, data, os.path.join(data, 'segments.tsv'), work)
     link_all(new_tsv)
 
     # 5: controles
@@ -493,7 +587,7 @@ def main():
 
     # 6: rapport + publiceren
     published = not checks
-    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv, eigen_weg)
+    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv, eigen_weg, spiegel_st)
     if corr_done or corr_missing:
         text += f"\n\n## Correcties uit meldingen\n\n- toegepast: {len(corr_done)}" + \
             (f"\n- traject niet (meer) gevonden: {', '.join(map(str, corr_missing))} (bv. vervangen door AWV-data)" if corr_missing else '')

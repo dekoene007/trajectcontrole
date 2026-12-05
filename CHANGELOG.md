@@ -5,6 +5,19 @@ Nieuwste versie bovenaan. Elke versie van de app (`versionName` in `app/build.gr
 Actions weigert een versie zonder sectie of link en zet de tekst ervan bij de release **app-laatste**. Wijzigingen aan data, pipeline of workflows zonder nieuwe app-versie staan onder
 *Data en pipeline*.
 
+## 0.10.0 – 5 december 2026
+
+**APK:** [trajectcontrole-0.10.0.apk](https://github.com/dekoene007/trajectcontrole/releases/download/app-v0.10.0/trajectcontrole-0.10.0.apk)
+
+- **Vermoedelijke tegenrichting**: trajecten die in de bron maar in één richting staan, worden ook in de andere
+  richting gevolgd, als *vermoed*. Niet op snelwegen/ringen, eenrichtingswegen of waar al een eigen traject in de
+  tegenrichting bestaat.
+  - Kaart: gestreepte lijn; begin en einde van de bekende richting.
+  - Paneel en passages: "(omgekeerd, vermoed)"; tweede scherm: "Vermoed · …"; spraak: "mogelijk trajectcontrole".
+  - Het gemiddelde is een benadering: camera's staan per richting niet altijd op dezelfde plaats.
+- **Niet in deze richting**: tik in *Passages* op een vermoede passage. De app volgt die richting meteen niet meer
+  en opent een melding (`nietomgekeerd`) zodat de gedeelde data het ook overneemt.
+
 ## 0.9.3 – 21 november 2026
 
 **APK:** [trajectcontrole-0.9.3.apk](https://github.com/dekoene007/trajectcontrole/releases/download/app-v0.9.3/trajectcontrole-0.9.3.apk)
@@ -103,6 +116,7 @@ Actions weigert een versie zonder sectie of link en zet de tekst ervan bij de re
 
 ## Data en pipeline
 
+- **5 december 2026** – Vermoedelijke tegenrichting (`tweerichting=2`) voor eenrichtingstrajecten zonder traject in de andere richting; uitzonderingen: snelwegen/ringen, eenrichtingswegen volgens OpenStreetMap, eigen trajecten en `data/niet_omgekeerd.tsv` (melding `nietomgekeerd;id=…`). Rapport toont de telling.
 - **5 december 2026** – Een eigen traject **vervangt** een bestaand OSM-/AWV-traject op dezelfde weg (≥ 60 % overlap binnen 40 m): dezelfde richting altijd, de omgekeerde als het eigen traject in beide richtingen geldt. Melding #13: Aarschot Gijzelaarsstraat (vervangt AWV TC2020_029) en Liersesteenweg (vervangt AWV TC0155), beide richtingen.
 - **21 november 2026** – Wekelijkse update maakt enkel nog een issue bij een **mislukte** update.
 - **21 november 2026** – Meldingen-workflow hersteld (faalde als `correcties.tsv` nog niet bestond);

@@ -5,8 +5,9 @@ import java.io.Reader
 
 /**
  * Leest segments.tsv (gegenereerd door export_tsv.py uit OpenStreetMap-data).
- * Kolommen: id \t naam \t limiet \t tweerichting(0/1) \t volgende ids (komma) \t lat,lon;lat,lon;...
- * Tweerichtingstrajecten worden ook omgekeerd toegevoegd, met negatief id.
+ * Kolommen: id \t naam \t limiet \t tweerichting(0/1/2) \t volgende ids (komma) \t lat,lon;lat,lon;...
+ * Tweerichtingstrajecten worden ook omgekeerd toegevoegd, met negatief id. 2 = de tegenrichting is vermoed
+ * (niet in de bron, gespiegeld): die krijgt guessed = true.
  * Een eigen correctiebestand in hetzelfde formaat kan erna geladen worden: zelfde id = vervangen,
  * limiet 0 = traject uitschakelen.
  */
@@ -55,7 +56,7 @@ object SegmentStore {
                 val old = out[id] ?: continue
                 val pts = parsePoints(c[1])
                 if (pts.size < 2) continue
-                out[id] = Segment(id, old.name, old.maxSpeed, Polyline(pts), old.nextIds)
+                out[id] = Segment(id, old.name, old.maxSpeed, Polyline(pts), old.nextIds, old.guessed)
             }
         }
     }
@@ -70,7 +71,8 @@ object SegmentStore {
                 val id = c[0].trim().toLongOrNull() ?: continue
                 val name = c[1].trim()
                 val limit = c[2].trim().toIntOrNull() ?: continue
-                val bidirectional = c[3].trim() == "1"
+                val dir = c[3].trim()
+                val bidirectional = dir == "1" || dir == "2"
                 val next = c[4].split(',').mapNotNull { it.trim().toLongOrNull() }
                 val pts = c[5].split(';').mapNotNull { p ->
                     val ll = p.split(',')
@@ -83,7 +85,8 @@ object SegmentStore {
                 if (limit <= 0 || pts.size < 2) { out.remove(id); continue }
                 out[id] = Segment(id, name, limit, Polyline(pts), next)
                 if (bidirectional) {
-                    out[-id] = Segment(-id, "$name (omgekeerd)", limit, Polyline(pts.reversed()), emptyList())
+                    out[-id] = if (dir == "2") Segment(-id, "$name (omgekeerd, vermoed)", limit, Polyline(pts.reversed()), emptyList(), guessed = true)
+                    else Segment(-id, "$name (omgekeerd)", limit, Polyline(pts.reversed()), emptyList())
                 }
             }
         }
