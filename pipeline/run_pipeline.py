@@ -469,7 +469,7 @@ def main():
 
     # 4d: aaneensluitende trajecten koppelen over alle bronnen heen
     corr_done, corr_missing = apply_corrections(new_tsv, os.path.join(data, 'correcties.tsv'))
-    vervangen = eigen_vervangt(new_tsv, eigen)
+    eigen_weg = eigen_vervangt(new_tsv, eigen)
     link_all(new_tsv)
 
     # 5: controles
@@ -493,7 +493,7 @@ def main():
 
     # 6: rapport + publiceren
     published = not checks
-    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv, vervangen)
+    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv, eigen_weg)
     if corr_done or corr_missing:
         text += f"\n\n## Correcties uit meldingen\n\n- toegepast: {len(corr_done)}" + \
             (f"\n- traject niet (meer) gevonden: {', '.join(map(str, corr_missing))} (bv. vervangen door AWV-data)" if corr_missing else '')
