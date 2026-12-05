@@ -347,10 +347,10 @@ def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen
         if dup:
             r += ['**Staat nu ook in OpenStreetMap** — de eigen versie kan wellicht weg:', '']
             r += [f'- eigen {e} ≈ OSM {osm(o)} ({new[o][0]})' for e, o in dup] + ['']
-        if vervangen:
-            r += ['**Vervangen door een eigen traject** (eigen waarneming gaat voor):', '']
-            r += [f'- {osm(x)} {naam} → eigen {e}' + (' (enkel deze richting; de andere blijft)' if wat == 'richting' else '')
-                  for e, x, naam, wat in vervangen] + ['']
+    if vervangen:
+        r += ['**Vervangen door een eigen traject** (eigen waarneming gaat voor):', '']
+        r += [f'- {osm(x)} {naam} → eigen {e}' + (' (enkel deze richting; de andere blijft)' if wat == 'richting' else '')
+              for e, x, naam, wat in vervangen] + ['']
     if awv:
         r += ['## AWV open data', '', f"Bron: {awv.get('bron')}. "
               f"Geplaatst volgens AWV: {awv.get('geplaatst', '?')} · al aanwezig: {awv.get('zelfde', '?')} · "
@@ -528,6 +528,7 @@ if __name__ == '__main__':
         raise
     except Exception as e:
         log('TECHNISCHE FOUT:', e)
+        import traceback; traceback.print_exc()
         if DATA_DIR:
             open(os.path.join(DATA_DIR, 'RAPPORT.md'), 'w', encoding='utf-8').write(
                 f'# Trajectcontroles: update {datetime.date.today().isoformat()}\n\n'
