@@ -132,7 +132,7 @@ app (bij openen of starten, hoogstens 1x per dag, enkel op wifi)
   (`naam;limiet;richting;begin;einde`, bv. `Tiensesteenweg Kessel-Lo;50;beide;50.8812,4.7231;50.8790,4.7342`; begin en
   einde = plaats van de camera's). Het rapport toont per regel of het traject op de weg gelegd kon worden.
   Hulpmiddel om een lijn op de weg te leggen: workflow *OSM-opzoeking*.
-- Eigen trajecten (`ids ≥ 900000000`) worden samengevoegd met de OSM-/AWV-data. Duikt zo'n traject later in
+- Eigen trajecten (`ids ≥ 900000000`) worden samengevoegd met de OSM-/AWV-data. Ligt een eigen traject op dezelfde weg als een bestaand traject (≥ 60 % overlap binnen 40 m), dan **vervangt** het eigen traject dat: in dezelfde richting altijd, in de omgekeerde richting enkel als het eigen traject in beide richtingen geldt. Het rapport vermeldt welke trajecten vervangen werden. Duikt zo'n traject later in
   OpenStreetMap op, dan meldt het rapport dat, zodat de eigen versie weg kan.
 - **Zelf draaien (test):** `python3 pipeline/run_pipeline.py --data data`, of `--offline export1.json export2.json`.
 - GitHub zet geplande workflows stil na 60 dagen zonder activiteit; de wekelijkse run bewaart daarom altijd

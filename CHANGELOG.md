@@ -103,6 +103,7 @@ Actions weigert een versie zonder sectie of link en zet de tekst ervan bij de re
 
 ## Data en pipeline
 
+- **5 december 2026** – Een eigen traject **vervangt** een bestaand OSM-/AWV-traject op dezelfde weg (≥ 60 % overlap binnen 40 m): dezelfde richting altijd, de omgekeerde als het eigen traject in beide richtingen geldt. Melding #13: Aarschot Gijzelaarsstraat (vervangt AWV TC2020_029) en Liersesteenweg (vervangt AWV TC0155), beide richtingen.
 - **21 november 2026** – Wekelijkse update maakt enkel nog een issue bij een **mislukte** update.
 - **21 november 2026** – Meldingen-workflow hersteld (faalde als `correcties.tsv` nog niet bestond);
   `beide=1` / `richting=beide` in een melding. Eerste eigen traject via de app: Bierbeek, Koning Albertlaan (#11).

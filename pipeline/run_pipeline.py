@@ -241,6 +241,63 @@ def apply_corrections(tsv_path, corr_path):
     return done, missing
 
 
+def _geo(line):
+    return [tuple(map(float, p.split(','))) for p in line.split('\t')[5].strip().split(';') if p]
+
+
+def _proj(p, poly):
+    """(afstand in m, positie langs de lijn in m) van punt p tot polyline poly."""
+    k = math.cos(math.radians(p[0])) * 111320; m = 110540
+    best, pos, acc = 1e18, 0.0, 0.0
+    for a, b in zip(poly, poly[1:]):
+        ax, ay, bx, by = a[1]*k, a[0]*m, b[1]*k, b[0]*m
+        px, py = p[1]*k, p[0]*m
+        dx, dy = bx-ax, by-ay; L2 = dx*dx + dy*dy; L = math.sqrt(L2)
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px-ax)*dx + (py-ay)*dy) / L2))
+        dd = math.hypot(px-ax-t*dx, py-ay-t*dy)
+        if dd < best: best, pos = dd, acc + t*L
+        acc += L
+    return best, pos
+
+
+def eigen_vervangt(tsv_path, eigen_ids, tol=40.0, frac=0.6):
+    """Een eigen traject (eigen waarneming) vervangt een bestaand OSM-/AWV-traject op dezelfde weg:
+    ≥ 60 % van de punten van elk binnen 40 m van het andere. Dezelfde rijrichting wordt altijd vervangen,
+    de omgekeerde enkel als het eigen traject in beide richtingen geldt. Een bestaand tweerichtingstraject
+    dat maar in één richting vervangen wordt, blijft over voor de andere richting.
+    -> lijst (eigen id, vervangen id, naam, 'volledig'|'richting')"""
+    eigen_ids = set(eigen_ids)
+    lines = open(tsv_path, encoding='utf-8').readlines()
+    head, body = lines[0], [l for l in lines[1:] if l.strip()]
+    rows = {int(l.split('\t')[0]): l for l in body}
+    own = {i: (_geo(rows[i]), rows[i].split('\t')[3] == '1') for i in eigen_ids if i in rows}
+    out = []
+    for xid, line in list(rows.items()):
+        if xid in eigen_ids: continue
+        c = line.rstrip('\n').split('\t'); xp = _geo(line); x2 = c[3] == '1'
+        if len(xp) < 2: continue
+        for eid, (ep, e2) in own.items():
+            if len(ep) < 2: continue
+            near = [_proj(q, ep) for q in xp]
+            if sum(1 for dd, _ in near if dd < tol) < frac * len(xp): continue
+            if sum(1 for q in ep if _proj(q, xp)[0] < tol) < frac * len(ep): continue
+            same = near[0][1] < near[-1][1]
+            if e2 or (same and not x2):
+                del rows[xid]; out.append((eid, xid, c[1], 'volledig'))
+            elif same and x2:            # enkel de omgekeerde richting van het bestaande traject blijft over
+                c[3] = '0'; c[5] = ';'.join(c[5].strip().split(';')[::-1]); c[1] += ' (omgekeerd)'
+                rows[xid] = '\t'.join(c) + '\n'; out.append((eid, xid, c[1], 'richting'))
+            else:
+                continue                 # andere richting en eigen traject maar in één richting: niets doen
+            break
+    if out:
+        import re
+        head = re.sub(r'aantal=\d+', f'aantal={len(rows)}', head)
+        open(tsv_path, 'w', encoding='utf-8').write(head + ''.join(rows.values()))
+        log(f'{len(out)} bestaand(e) traject(en) vervangen door eigen trajecten: {[(e, x) for e, x, _, _ in out]}')
+    return out
+
+
 def eigen_in_osm(new, eigen_ids):
     """Eigen trajecten waarvan begin EN einde binnen 60 m van een OSM-traject liggen -> mogelijk dubbel."""
     def pts(line): return [tuple(map(float, p.split(','))) for p in line.split('\t')[5].strip().split(';')]
@@ -258,7 +315,7 @@ def eigen_in_osm(new, eigen_ids):
     return out
 
 
-def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen=(), awv=None):
+def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen=(), awv=None, vervangen=()):
     added = sorted(set(new) - set(prev)); removed = sorted(set(prev) - set(new))
     lim = [i for i in sorted(set(new) & set(prev)) if new[i][1] != prev[i][1]]
     geo = [i for i in sorted(set(new) & set(prev)) if new[i][1] == prev[i][1]
@@ -290,6 +347,10 @@ def report(prev, new, failed_checks, version, published, eigen_ids=(), meldingen
         if dup:
             r += ['**Staat nu ook in OpenStreetMap** — de eigen versie kan wellicht weg:', '']
             r += [f'- eigen {e} ≈ OSM {osm(o)} ({new[o][0]})' for e, o in dup] + ['']
+        if vervangen:
+            r += ['**Vervangen door een eigen traject** (eigen waarneming gaat voor):', '']
+            r += [f'- {osm(x)} {naam} → eigen {e}' + (' (enkel deze richting; de andere blijft)' if wat == 'richting' else '')
+                  for e, x, naam, wat in vervangen] + ['']
     if awv:
         r += ['## AWV open data', '', f"Bron: {awv.get('bron')}. "
               f"Geplaatst volgens AWV: {awv.get('geplaatst', '?')} · al aanwezig: {awv.get('zelfde', '?')} · "
@@ -408,6 +469,7 @@ def main():
 
     # 4d: aaneensluitende trajecten koppelen over alle bronnen heen
     corr_done, corr_missing = apply_corrections(new_tsv, os.path.join(data, 'correcties.tsv'))
+    vervangen = eigen_vervangt(new_tsv, eigen)
     link_all(new_tsv)
 
     # 5: controles
@@ -431,7 +493,7 @@ def main():
 
     # 6: rapport + publiceren
     published = not checks
-    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv)
+    text, changed = report(prev, new, checks, version, published, eigen, meldingen, awv, vervangen)
     if corr_done or corr_missing:
         text += f"\n\n## Correcties uit meldingen\n\n- toegepast: {len(corr_done)}" + \
             (f"\n- traject niet (meer) gevonden: {', '.join(map(str, corr_missing))} (bv. vervangen door AWV-data)" if corr_missing else '')
