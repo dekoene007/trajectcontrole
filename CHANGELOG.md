@@ -5,6 +5,17 @@ Nieuwste versie bovenaan. Elke versie van de app (`versionName` in `app/build.gr
 Actions weigert een versie zonder sectie of link en zet de tekst ervan bij de release **app-laatste**. Wijzigingen aan data, pipeline of workflows zonder nieuwe app-versie staan onder
 *Data en pipeline*.
 
+## 0.11.0 – 5 december 2026
+
+**APK:** [trajectcontrole-0.11.0.apk](https://github.com/dekoene007/trajectcontrole/releases/download/app-v0.11.0/trajectcontrole-0.11.0.apk)
+
+- **App-update vanuit de app**: zoekt hoogstens 1x per dag (op wifi) naar een nieuwe versie in de release
+  *app-laatste* en toont de release notes; manueel via Instellingen → App → *Zoeken naar update*.
+  - Met **Shizuku** actief: installeren met één tik via `pm install -i com.android.vending`, zodat de Play-herkomst
+    voor Android Auto behouden blijft (zoals UnknownAuto). De eerste keer vraagt Shizuku toestemming.
+  - Zonder Shizuku: de APK komt in Downloads, installeer ze met UnknownAuto.
+  - Controle vóór installatie: zelfde pakket, hogere versie en dezelfde ondertekening.
+
 ## 0.10.0 – 5 december 2026
 
 **APK:** [trajectcontrole-0.10.0.apk](https://github.com/dekoene007/trajectcontrole/releases/download/app-v0.10.0/trajectcontrole-0.10.0.apk)

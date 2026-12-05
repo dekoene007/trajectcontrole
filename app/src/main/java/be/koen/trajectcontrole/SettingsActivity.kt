@@ -80,6 +80,12 @@ class SettingsActivity : Activity() {
             }
         }
 
+        header("App")
+        note("Versie ${AppUpdater.installedVersion(this)}. De app zoekt hoogstens 1x per dag (op wifi) naar een nieuwe versie in GitHub.\n" +
+            if (AppUpdater.shizukuReady()) "Shizuku actief: installeren met één tik, de Play-herkomst voor Android Auto blijft behouden."
+            else "Shizuku niet actief of geen toestemming: een update komt in Downloads, installeer ze met UnknownAuto.")
+        button("Zoeken naar update") { AppUpdater.check(this, manual = true) }
+
         header("Spraak")
         switch("Melding ±400 m voor het begin", s.speakApproach) { s.speakApproach = it }
         switch("Bij begin van het traject", s.speakStart) { s.speakStart = it }

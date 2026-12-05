@@ -1,7 +1,7 @@
 # Trajectcontrole – gemiddelde snelheid (Android + Android Auto)
 
 App voor eigen gebruik die de gemiddelde snelheid binnen Belgische trajectcontroles volgt, naast Waze.
-**Versie 0.10.0, 5 december 2026.** Wat er per versie veranderde: [CHANGELOG.md](CHANGELOG.md).
+**Versie 0.11.0, 5 december 2026.** Wat er per versie veranderde: [CHANGELOG.md](CHANGELOG.md).
 
 **Buildversies:** Android Gradle Plugin 8.13.2 · Gradle 8.13 (wrapper) · Kotlin 2.2.21 · JDK 17 · Car App Library 1.7.0 ·
 targetSdk 36 · MapLibre 11.8.0.
@@ -59,6 +59,18 @@ de release **app-laatste** (Releases, rechts op de startpagina van de repository
    vereist; een gewone installatie wordt in de auto geweigerd ("Package DENIED").
 2. Open de app, tik **Starten** en sta locatie en meldingen toe.
 3. Android Auto: *Launcher aanpassen* → **Trajectcontrole** aanvinken.
+
+**Updates vanuit de app** (vanaf 0.11.0): de app zoekt hoogstens 1x per dag op wifi naar een nieuwere versie in
+*app-laatste* (manueel: Instellingen → App → *Zoeken naar update*) en toont de release notes.
+
+- **Met Shizuku** (dat UnknownAuto ook gebruikt) installeert de app de update zelf met één tik, via
+  `pm install -i com.android.vending`: de Play-herkomst blijft, dus Android Auto blijft werken. De eerste keer vraagt
+  Shizuku toestemming voor Trajectcontrole. Na een herstart van de gsm moet Shizuku opnieuw gestart worden.
+- **Zonder Shizuku** komt de APK in Downloads; installeer ze met UnknownAuto.
+- Een gewone installatie (Android-installatieprogramma) **niet** gebruiken: die vervangt de Play-herkomst en dan
+  weigert Android Auto de app.
+- Vóór de installatie controleert de app pakketnaam, versie en ondertekening van de gedownloade APK.
+- De app sluit tijdens de installatie (ook het volgen); open ze daarna opnieuw.
 
 De APK is ondertekend met de vaste sleutel in `app/signing/` (enkel persoonlijk gebruik). Een build uit Android Studio
 en een build uit Actions kunnen elkaar daardoor bijwerken zonder te verwijderen.

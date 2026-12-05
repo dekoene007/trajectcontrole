@@ -350,7 +350,7 @@ class MainActivity : Activity() {
     }
 
     override fun onStart() { super.onStart(); mapView.onStart(); StatusBus.listen(listener); SegmentData.maybeUpdate(this) }
-    override fun onResume() { super.onResume(); mapView.onResume(); applyFullscreen() }
+    override fun onResume() { super.onResume(); mapView.onResume(); applyFullscreen(); AppUpdater.check(this, manual = false) }
 
     private fun applyFullscreen() {
         val c = window.insetsController ?: return
