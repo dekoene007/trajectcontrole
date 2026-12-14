@@ -1,6 +1,12 @@
-# Trajectcontroles: update 2026-12-07
+# Trajectcontroles: update 2026-12-14
 
-Trajecten: 373 → **373** · nieuw 0 · verdwenen 0 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202612071325
+Trajecten: 373 → **373** · nieuw 0 · verdwenen 0 · limiet gewijzigd 1 · lengte gewijzigd 0 · versie 202612141916
+
+## Limiet gewijzigd
+
+| Traject | Naam | Was | Nu |
+|---|---|---|---|
+| 804430042 (AWV) | Trajectcontrole R4 AWV TC0099 | 90 | 50 |
 
 ## Eigen trajecten (data/eigen_trajecten.tsv)
 
@@ -72,5 +78,5 @@ Niet opgenomen:
 - TC0124 R0130001 0.5->9.4: lijn 2300 m past niet bij referentiepunten 8900 m
 - TC2021_339 N0080002 68->66: lijn 6780 m past niet bij referentiepunten 2000 m
 
-Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 12 trajecten.
+Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 14 trajecten.
 
