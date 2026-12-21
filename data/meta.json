@@ -1,8 +1,8 @@
 {
- "laatst_gecontroleerd": "2026-12-14T19:17Z",
- "versie": 202612141916,
- "aantal": 373,
- "datum": "2026-12-14T19:17Z",
- "sha256": "d43de92bc61e220d15abeb40259d32be5fad56fcc79daa1316496ea4c4094695",
- "osm_relaties": 185
+ "laatst_gecontroleerd": "2026-12-21T10:38Z",
+ "versie": 202612211035,
+ "aantal": 374,
+ "datum": "2026-12-21T10:38Z",
+ "sha256": "c22476b3cb774fd8849b242d8f51a315ec2307399e813f608c511310754d1117",
+ "osm_relaties": 187
 }

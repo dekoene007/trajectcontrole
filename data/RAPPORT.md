@@ -1,12 +1,12 @@
-# Trajectcontroles: update 2026-12-14
+# Trajectcontroles: update 2026-12-21
 
-Trajecten: 373 → **373** · nieuw 0 · verdwenen 0 · limiet gewijzigd 1 · lengte gewijzigd 0 · versie 202612141916
+Trajecten: 373 → **374** · nieuw 1 · verdwenen 0 · limiet gewijzigd 0 · lengte gewijzigd 0 · versie 202612211035
 
-## Limiet gewijzigd
+## Nieuw
 
-| Traject | Naam | Was | Nu |
+| Traject | Naam | Limiet | Lengte |
 |---|---|---|---|
-| 804430042 (AWV) | Trajectcontrole R4 AWV TC0099 | 90 | 50 |
+| [23137038](https://www.openstreetmap.org/relation/23137038) | Traject 23137038 | 30 | 0.7 km |
 
 ## Eigen trajecten (data/eigen_trajecten.tsv)
 
@@ -17,7 +17,7 @@ Trajecten: 373 → **373** · nieuw 0 · verdwenen 0 · limiet gewijzigd 1 · le
 
 ## Vermoedelijke tegenrichting
 
-**137** eenrichtingstrajecten worden ook in de andere richting gevolgd (als *vermoed*). Niet gespiegeld: 137 met een eigen traject in de tegenrichting, 54 op snelwegen/ringen, 28 op eenrichtingswegen volgens OpenStreetMap (vandaag opgehaald), 0 eigen trajecten, 0 gemeld als 'niet in deze richting' (data/niet_omgekeerd.tsv).
+**137** eenrichtingstrajecten worden ook in de andere richting gevolgd (als *vermoed*). Niet gespiegeld: 137 met een eigen traject in de tegenrichting, 54 op snelwegen/ringen, 29 op eenrichtingswegen volgens OpenStreetMap (niet bereikbaar, vorige beslissing behouden), 0 eigen trajecten, 0 gemeld als 'niet in deze richting' (data/niet_omgekeerd.tsv).
 
 ## AWV open data
 
@@ -78,5 +78,5 @@ Niet opgenomen:
 - TC0124 R0130001 0.5->9.4: lijn 2300 m past niet bij referentiepunten 8900 m
 - TC2021_339 N0080002 68->66: lijn 6780 m past niet bij referentiepunten 2000 m
 
-Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 14 trajecten.
+Overige kleine wijzigingen (naam, koppeling of lijn < 5 %): 2 trajecten.
 
